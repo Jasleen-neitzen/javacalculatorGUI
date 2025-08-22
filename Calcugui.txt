@@ -1,0 +1,70 @@
+package GUI;
+import java.awt.GridLayout;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.*;
+
+public class calcugui {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("My Calculator");
+        frame.setSize(400, 400);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        
+        JLabel display = new JLabel("0");
+        display.setHorizontalAlignment(JLabel.RIGHT);
+        display.setFont(new Font("Arial", Font.BOLD, 32));
+        frame.add(display, BorderLayout.NORTH);
+        
+        JPanel panel = new JPanel(new GridLayout(4,4,2,2));
+        String[] buttons = {"1","2","3","4","5","6","7","8","9","0","+","-","*","/","="};
+        
+        // Shared variables for calculator logic
+        final StringBuilder currentInput = new StringBuilder();
+        final double[] result = {0}; // use array to allow modification in anonymous class
+        final String[] operator = {""};
+        
+        for (String b : buttons) {
+            JButton btn = new JButton(b);
+            btn.setFont(new Font("Arial", Font.PLAIN, 14));
+            btn.setBackground(Color.LIGHT_GRAY);
+            btn.setForeground(Color.BLACK);
+            
+            btn.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    String text = btn.getText();
+                    if("0123456789".contains(text)) {
+                        currentInput.append(text);
+                        display.setText(currentInput.toString());
+                    } else if("+".equals(text) || "-".equals(text) || "*".equals(text) || "/".equals(text)) {
+                        if(currentInput.length() > 0) result[0] = Double.parseDouble(currentInput.toString());
+                        operator[0] = text;
+                        currentInput.setLength(0); // clear input
+                    } else if("=".equals(text)) {
+                        if(currentInput.length() > 0) {
+                            double num2 = Double.parseDouble(currentInput.toString());
+                            switch(operator[0]) {
+                                case "+": result[0] += num2; break;
+                                case "-": result[0] -= num2; break;
+                                case "*": result[0] *= num2; break;
+                                case "/": 
+                                    if(num2 != 0) result[0] /= num2; 
+                                    else { display.setText("Error"); return; }
+                                    break;
+                            }
+                            display.setText(""+result[0]);
+                            currentInput.setLength(0);
+                        }
+                    }
+                }
+            });
+            panel.add(btn);
+        }
+        
+        frame.add(panel, BorderLayout.CENTER);
+        frame.setVisible(true);
+    }
+}
